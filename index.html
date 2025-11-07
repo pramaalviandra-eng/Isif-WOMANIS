@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WOMANIS</title>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --primary: #4a90e2;
+      --secondary: #f39c12;
+      --accent: #e74c3c;
+      --light: #ffffff;
+      --bg: #f8fafc;
+      --text: #2c3e50;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      --radius: 14px;
+      --transition: 0.3s ease;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 25px;
+      padding: 0.6rem 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.9;
+    }
+
+    main {
+      display: flex;
+      flex-wrap: wrap;
+      max-width: 1200px;
+      margin: 2rem auto;
+      gap: 2rem;
+      padding: 0 1rem;
+    }
+
+    aside, section {
+      background: var(--light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      transition: var(--transition);
+    }
+
+    aside:hover, section:hover {
+      transform: translateY(-3px);
+    }
+
+    aside { flex: 1 1 250px; }
+    section { flex: 3 1 600px; }
+
+    footer {
+      margin-top: auto;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    #articleList {
+      margin-top: 1rem;
+    }
+
+    #articleList .btn {
+      display: block;
+      width: 100%;
+      margin-bottom: 0.5rem;
+      text-align: left;
+      background: #f4f6f8;
+      color: var(--text);
+    }
+
+    #articleList .btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Search box */
+    #searchBox {
+      width: 100%;
+      padding: 0.6rem 1rem;
+      margin-top: 0.8rem;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+
+    #searchBox:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(74,144,226,0.2);
+    }
+
+    #editor input[type=text],
+    #editor textarea {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+      border-radius: 10px;
+      border: 1px solid #d0d7de;
+      font-size: 1rem;
+      background: #fcfcfc;
+      transition: 0.2s;
+    }
+
+    #editor input:focus,
+    #editor textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(74,144,226,0.2);
+    }
+
+    #overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 10;
+    }
+
+    #login-panel {
+      display: none;
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--light);
+      padding: 2rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      z-index: 20;
+      width: 90%;
+      max-width: 380px;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    input[type=password] {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      margin: 1rem 0;
+      font-size: 1rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      background: var(--secondary);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      display: none;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 768px) {
+      main { flex-direction: column; }
+      aside, section { width: 100%; }
+      .logo { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">WOMANIS</div>
+      <div>
+        <button class="btn btn-primary" id="loginBtn" onclick="openLogin()">🔑 Login</button>
+        <button class="btn" id="logoutBtn" onclick="logout()" style="display:none;">🚪 Logout</button>
+        <span id="editorStatus" style="display:none; margin-left:1rem;">📝 Mode Editor</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <h3>📚 Daftar Artikel</h3>
+      <input type="text" id="searchBox" placeholder="Cari artikel..." onkeyup="filterArticles()">
+      <div id="articleList">Memuat...</div>
+      <button class="btn btn-primary" id="newBtn" onclick="newArticle()" style="display:none;">✏️ Artikel Baru</button>
+    </aside>
+
+    <section>
+      <div id="viewer">
+        <h2>Selamat Datang di WOMANIS 👋</h2>
+        <p>Pilih artikel dari daftar atau login untuk membuat baru.</p>
+      </div>
+
+      <div id="editor" style="display:none;">
+        <input type="text" id="titleInput" placeholder="Judul Artikel"><br>
+        <textarea id="contentInput" rows="6" placeholder="Isi artikel..."></textarea><br>
+        <button class="btn btn-primary" onclick="saveArticle()">💾 Simpan</button>
+        <button class="btn" onclick="cancelEdit()">❌ Batal</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 WOMANIS - Platform Pengetahuan</p>
+  </footer>
+
+  <div id="overlay" onclick="closeLogin()"></div>
+  <div id="login-panel">
+    <h3>🔐 Login Editor</h3>
+    <input type="password" id="passwordInput" placeholder="Masukkan password">
+    <button class="btn btn-primary" onclick="checkLogin()">Masuk</button>
+    <button class="btn" onclick="closeLogin()">Batal</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const firebaseConfig = {
+    apiKey: "AIzaSyBuRBIT17vD-cdExwEKbL2scvVg1gSbMCw",
+    authDomain: "fir-womanis.firebaseapp.com",
+    databaseURL: "https://fir-womanis-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "fir-womanis",
+    storageBucket: "fir-womanis.firebasestorage.app",
+    messagingSenderId: "827595247571",
+    appId: "1:827595247571:web:ea473ed62e9326da196926"
+  };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const PASSWORD = "ISIF2025";
+    let isEditor = false;
+    let articles = {};
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => toast.style.display = "none", 3000);
+    }
+
+    function openLogin() {
+      document.getElementById("overlay").style.display = "block";
+      document.getElementById("login-panel").style.display = "block";
+      document.getElementById("passwordInput").focus();
+    }
+
+    function closeLogin() {
+      document.getElementById("overlay").style.display = "none";
+      document.getElementById("login-panel").style.display = "none";
+      document.getElementById("passwordInput").value = "";
+    }
+
+    function checkLogin() {
+      const pw = document.getElementById("passwordInput").value;
+      if (pw === PASSWORD) {
+        isEditor = true;
+        document.getElementById("loginBtn").style.display = "none";
+        document.getElementById("logoutBtn").style.display = "inline-block";
+        document.getElementById("newBtn").style.display = "inline-block";
+        document.getElementById("editorStatus").style.display = "inline-block";
+        closeLogin();
+        showToast("✅ Login berhasil!");
+      } else {
+        showToast("❌ Password salah!");
+      }
+    }
+
+    function logout() {
+      isEditor = false;
+      document.getElementById("loginBtn").style.display = "inline-block";
+      document.getElementById("logoutBtn").style.display = "none";
+      document.getElementById("newBtn").style.display = "none";
+      document.getElementById("editorStatus").style.display = "none";
+      showToast("🚪 Logout berhasil!");
+    }
+
+    const listEl = document.getElementById("articleList");
+    const viewer = document.getElementById("viewer");
+    const editorEl = document.getElementById("editor");
+
+    function loadArticles() {
+      db.ref("articles").on("value", snap => {
+        listEl.innerHTML = "";
+        articles = {};
+        if (!snap.exists()) {
+          listEl.innerHTML = "<p>Belum ada artikel.</p>";
+          return;
+        }
+        snap.forEach(child => {
+          const data = child.val();
+          const key = child.key;
+          articles[key] = data;
+          addArticleButton(key, data.title);
+        });
+      });
+    }
+
+    function addArticleButton(key, title) {
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = title;
+      btn.onclick = () => viewArticle(key, articles[key]);
+      listEl.appendChild(btn);
+    }
+
+    function filterArticles() {
+      const query = document.getElementById("searchBox").value.toLowerCase();
+      listEl.innerHTML = "";
+      const keys = Object.keys(articles);
+      const filtered = keys.filter(k => articles[k].title.toLowerCase().includes(query));
+      if (filtered.length === 0) {
+        listEl.innerHTML = "<p>Tidak ada hasil.</p>";
+        return;
+      }
+      filtered.forEach(k => addArticleButton(k, articles[k].title));
+    }
+
+    function viewArticle(key, data) {
+      viewer.innerHTML = `
+        <h2>${data.title}</h2>
+        <p>${data.content}</p>
+        ${isEditor ? `
+          <button class='btn btn-primary' onclick="editArticle('${key}')">✏️ Edit</button>
+          <button class='btn' onclick="deleteArticle('${key}')">🗑️ Hapus</button>
+        ` : ""}
+      `;
+      editorEl.style.display = "none";
+    }
+
+    function newArticle() {
+      editorEl.style.display = "block";
+      viewer.innerHTML = "";
+      document.getElementById("titleInput").value = "";
+      document.getElementById("contentInput").value = "";
+      editorEl.removeAttribute("data-key");
+    }
+
+    function saveArticle() {
+      const title = document.getElementById("titleInput").value.trim();
+      const content = document.getElementById("contentInput").value.trim();
+      if (!title || !content) return showToast("❌ Judul dan isi wajib diisi!");
+      const key = editorEl.dataset.key || db.ref("articles").push().key;
+      db.ref("articles/" + key).set({ title, content })
+        .then(() => {
+          showToast("✅ Artikel disimpan!");
+          editorEl.style.display = "none";
+        });
+    }
+
+    function editArticle(key) {
+      db.ref("articles/" + key).once("value").then(snap => {
+        const data = snap.val();
+        document.getElementById("titleInput").value = data.title;
+        document.getElementById("contentInput").value = data.content;
+        editorEl.dataset.key = key;
+        editorEl.style.display = "block";
+        viewer.innerHTML = "";
+      });
+    }
+
+    function deleteArticle(key) {
+      if (confirm("Hapus artikel ini?")) {
+        db.ref("articles/" + key).remove().then(() => {
+          showToast("🗑️ Artikel dihapus!");
+          viewer.innerHTML = "<p>Artikel dihapus.</p>";
+        });
+      }
+    }
+
+    function cancelEdit() {
+      editorEl.style.display = "none";
+      viewer.innerHTML = "<h2>Batal mengedit</h2>";
+    }
+
+    window.onload = loadArticles;
+  </script>
+</body>
+</html>
